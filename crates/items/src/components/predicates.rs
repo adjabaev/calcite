@@ -155,7 +155,7 @@ impl Custom for ComponentPredicates {
 
     fn read(&self, reader: &mut Reader) -> Result<Value, DecodeError> {
         let count = reader.length(UNBOUNDED)?;
-        let mut predicates = Vec::with_capacity(count);
+        let mut predicates = Vec::with_capacity(count.min(reader.remaining()));
         for _ in 0..count {
             let side = u16::from(!reader.bool()?);
             let registry = if side == 0 { PREDICATE_TYPES } else { COMPONENT_TYPES };
