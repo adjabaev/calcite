@@ -39,7 +39,7 @@ impl Game {
                     self.ensure_villager_offers(level, id);
                     self.think_now(level, id, |ctx| ctx.resume_behaviors());
                 }
-                Effect::Reprice(source) => self.reprice_for_trader(level, id, source),
+                Effect::Reprice(reprice) => self.reprice_for_trader(level, id, *reprice),
                 Effect::Witnessed(witnessed) => self.tell_witnesses(level, &witnessed),
                 Effect::CatchUpDemand(missed) => {
                     if let Some(villager) = self.entities[level].get_mut(id).and_then(mob::villager_of_mut) {
@@ -215,7 +215,8 @@ impl Game {
                         self.anger_nearby_piglins(connection, true);
                     }
                 }
-                Effect::Board(vehicle) => self.mob_start_riding(level, id, vehicle),
+                Effect::Board(vehicle) => self.start_riding_entity(level, id, vehicle),
+                Effect::Carried(rider, at) => self.started_riding(level, rider, id, at),
                 Effect::Outgrew => self.outgrow_boat(level, id),
                 Effect::Alight => {
                     if let Some(vehicle) = self.entities[level].get(id).and_then(|entity| entity.vehicle) {
@@ -456,7 +457,11 @@ impl Game {
             return Some(player);
         }
         let entity = self.entities[level].get(self.entities[level].entity_with_uuid(uuid)?)?;
-        Some(Culprit {
+        Some(self.entity_culprit(entity))
+    }
+
+    pub(in crate::game) fn entity_culprit(&self, entity: &Entity) -> Culprit {
+        Culprit {
             tamer: self.tamer_of(entity),
             mob: mob::is_mob(entity),
             living: mob::state(entity).is_some(),
@@ -467,7 +472,7 @@ impl Game {
             held_name: Culprit::held_name(mob::main_hand(entity)),
             team: self.entity_team(entity).map(|team| team.name.clone()),
             ..self.source_culprit(&Source::of(entity))
-        })
+        }
     }
 
     fn player_culprit(&self, uuid: u128, level: Option<usize>) -> Option<Culprit> {

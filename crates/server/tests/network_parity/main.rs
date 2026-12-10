@@ -77,6 +77,13 @@ mod sulfur_cubes;
 mod brittle_ice;
 mod icicles;
 mod frost_blocks;
+mod crit_arrows;
+mod thorns;
+mod unbreaking;
+mod orb_merges;
+mod hooked;
+mod doused;
+mod woven;
 mod ice_balls;
 mod ice_crystals;
 mod pours;
@@ -96,6 +103,7 @@ mod forced_support;
 mod jump_scores;
 mod fall_locations;
 mod steered_falls;
+mod new_minecarts;
 mod impulse_resets;
 mod submerged_digs;
 mod puffer_stings;
@@ -201,6 +209,8 @@ mod mob_waypoints;
 mod brushing;
 mod experience;
 mod explosions;
+mod blast_drops;
+mod redstone_experiments;
 mod fluids;
 mod frames;
 mod furnishings;
@@ -420,6 +430,7 @@ mod tnt_priming;
 mod structure_blocks;
 mod travel;
 mod unpacking;
+mod upgraded_world;
 mod transfer;
 mod transforming;
 mod tripwires;
@@ -958,7 +969,7 @@ const GROUPS: &[Group] = &[
         },
     },
     Group {
-        name: "falling",
+        name: falling::GROUP,
         mode: Mode::Offline,
         whitelisted: &[],
         run: |pair| {
@@ -1012,7 +1023,7 @@ const GROUPS: &[Group] = &[
         },
     },
     Group {
-        name: "crowding",
+        name: crowding::GROUP,
         mode: Mode::Offline,
         whitelisted: &[],
         run: |pair| {
@@ -2040,6 +2051,15 @@ const GROUPS: &[Group] = &[
         },
     },
     Group {
+        name: "new_minecarts",
+        mode: Mode::Offline,
+        whitelisted: &[players::OPERATOR],
+        run: |pair| {
+            let (vanilla, ours) = pair.addresses();
+            new_minecarts::compare(vanilla, ours)
+        },
+    },
+    Group {
         name: steered_falls::GROUP,
         mode: Mode::Offline,
         whitelisted: &[players::OPERATOR],
@@ -2860,12 +2880,129 @@ const GROUPS: &[Group] = &[
         },
     },
     Group {
+        name: wild_mobs::HEXES_GROUP,
+        mode: Mode::Offline,
+        whitelisted: &[players::OPERATOR],
+        run: |pair| {
+            let (vanilla, ours) = pair.addresses();
+            wild_mobs::compare(&wild_mobs::HEXES, vanilla, ours)
+        },
+    },
+    Group {
+        name: wild_mobs::GIFT_GROUP,
+        mode: Mode::Offline,
+        whitelisted: &[players::OPERATOR],
+        run: |pair| {
+            let (vanilla, ours) = pair.addresses();
+            wild_mobs::compare(&wild_mobs::GIFT, vanilla, ours)
+        },
+    },
+    Group {
+        name: wild_mobs::HIVE_GROUP,
+        mode: Mode::Offline,
+        whitelisted: &[players::OPERATOR],
+        run: |pair| {
+            let (vanilla, ours) = pair.addresses();
+            wild_mobs::compare(&wild_mobs::HIVE, vanilla, ours)
+        },
+    },
+    Group {
+        name: wild_mobs::RAM_GROUP,
+        mode: Mode::Offline,
+        whitelisted: &[players::OPERATOR],
+        run: |pair| {
+            let (vanilla, ours) = pair.addresses();
+            wild_mobs::compare(&wild_mobs::RAM, vanilla, ours)
+        },
+    },
+    Group {
+        name: wild_mobs::KILLER_GROUP,
+        mode: Mode::Offline,
+        whitelisted: &[players::OPERATOR],
+        run: |pair| {
+            let (vanilla, ours) = pair.addresses();
+            wild_mobs::compare(&wild_mobs::KILLER, vanilla, ours)
+        },
+    },
+    Group {
+        name: wild_mobs::FLUTTER_GROUP,
+        mode: Mode::Offline,
+        whitelisted: &[players::OPERATOR],
+        run: |pair| {
+            let (vanilla, ours) = pair.addresses();
+            wild_mobs::compare(&wild_mobs::FLUTTER, vanilla, ours)
+        },
+    },
+    Group {
+        name: wild_mobs::DIVE_GROUP,
+        mode: Mode::Offline,
+        whitelisted: &[players::OPERATOR],
+        run: |pair| {
+            let (vanilla, ours) = pair.addresses();
+            wild_mobs::compare(&wild_mobs::DIVE, vanilla, ours)
+        },
+    },
+    Group {
+        name: wild_mobs::SNATCH_GROUP,
+        mode: Mode::Offline,
+        whitelisted: &[players::OPERATOR],
+        run: |pair| {
+            let (vanilla, ours) = pair.addresses();
+            wild_mobs::compare(&wild_mobs::SNATCH, vanilla, ours)
+        },
+    },
+    Group {
+        name: wild_mobs::FROGSPAWN_GROUP,
+        mode: Mode::Offline,
+        whitelisted: &[players::OPERATOR],
+        run: |pair| {
+            let (vanilla, ours) = pair.addresses();
+            wild_mobs::compare(&wild_mobs::FROGSPAWN, vanilla, ours)
+        },
+    },
+    Group {
+        name: wild_mobs::MELEE_GROUP,
+        mode: Mode::Offline,
+        whitelisted: &[players::OPERATOR],
+        run: |pair| {
+            let (vanilla, ours) = pair.addresses();
+            wild_mobs::compare(&wild_mobs::MELEE, vanilla, ours)
+        },
+    },
+    Group {
+        name: wild_mobs::DIG_GROUP,
+        mode: Mode::Offline,
+        whitelisted: &[players::OPERATOR],
+        run: |pair| {
+            let (vanilla, ours) = pair.addresses();
+            wild_mobs::compare(&wild_mobs::DIG, vanilla, ours)
+        },
+    },
+    Group {
+        name: wild_mobs::HEED_GROUP,
+        mode: Mode::Offline,
+        whitelisted: &[players::OPERATOR],
+        run: |pair| {
+            let (vanilla, ours) = pair.addresses();
+            wild_mobs::compare(&wild_mobs::HEED, vanilla, ours)
+        },
+    },
+    Group {
         name: wild_mobs::SPAWNING_GROUP,
         mode: Mode::Offline,
         whitelisted: &[players::OPERATOR],
         run: |pair| {
             let (vanilla, ours) = pair.addresses();
             wild_mobs::compare(&wild_mobs::SPAWNING, vanilla, ours)
+        },
+    },
+    Group {
+        name: wild_mobs::LUSH_SPAWNING_GROUP,
+        mode: Mode::Offline,
+        whitelisted: &[players::OPERATOR],
+        run: |pair| {
+            let (vanilla, ours) = pair.addresses();
+            wild_mobs::compare(&wild_mobs::LUSH_SPAWNING, vanilla, ours)
         },
     },
     Group {
@@ -2981,6 +3118,69 @@ const GROUPS: &[Group] = &[
         },
     },
     Group {
+        name: woven::GROUP,
+        mode: Mode::Offline,
+        whitelisted: &[players::OPERATOR],
+        run: |pair| {
+            let (vanilla, ours) = pair.addresses();
+            woven::compare(vanilla, ours)
+        },
+    },
+    Group {
+        name: hooked::GROUP,
+        mode: Mode::Offline,
+        whitelisted: &[players::OPERATOR],
+        run: |pair| {
+            let (vanilla, ours) = pair.addresses();
+            hooked::compare(vanilla, ours)
+        },
+    },
+    Group {
+        name: doused::GROUP,
+        mode: Mode::Offline,
+        whitelisted: &[players::OPERATOR],
+        run: |pair| {
+            let (vanilla, ours) = pair.addresses();
+            doused::compare(vanilla, ours)
+        },
+    },
+    Group {
+        name: orb_merges::GROUP,
+        mode: Mode::Offline,
+        whitelisted: &[players::OPERATOR],
+        run: |pair| {
+            let (vanilla, ours) = pair.addresses();
+            orb_merges::compare(vanilla, ours)
+        },
+    },
+    Group {
+        name: unbreaking::GROUP,
+        mode: Mode::Offline,
+        whitelisted: &[players::OPERATOR],
+        run: |pair| {
+            let (vanilla, ours) = pair.addresses();
+            unbreaking::compare(vanilla, ours)
+        },
+    },
+    Group {
+        name: thorns::GROUP,
+        mode: Mode::Offline,
+        whitelisted: &[players::OPERATOR],
+        run: |pair| {
+            let (vanilla, ours) = pair.addresses();
+            thorns::compare(vanilla, ours)
+        },
+    },
+    Group {
+        name: crit_arrows::GROUP,
+        mode: Mode::Offline,
+        whitelisted: &[players::OPERATOR],
+        run: |pair| {
+            let (vanilla, ours) = pair.addresses();
+            crit_arrows::compare(vanilla, ours)
+        },
+    },
+    Group {
         name: ice_balls::GROUP,
         mode: Mode::Offline,
         whitelisted: &[players::OPERATOR],
@@ -3041,6 +3241,15 @@ const GROUPS: &[Group] = &[
         run: |pair| {
             let (vanilla, ours) = pair.addresses();
             explosions::compare(vanilla, ours)
+        },
+    },
+    Group {
+        name: blast_drops::GROUP,
+        mode: Mode::Offline,
+        whitelisted: &[],
+        run: |pair| {
+            let (vanilla, ours) = pair.addresses();
+            blast_drops::compare(vanilla, ours)
         },
     },
     Group {
@@ -4037,6 +4246,15 @@ const GROUPS: &[Group] = &[
         },
     },
     Group {
+        name: redstone_experiments::GROUP,
+        mode: Mode::Offline,
+        whitelisted: &[],
+        run: |pair| {
+            let (vanilla, ours) = pair.addresses();
+            redstone_experiments::compare(vanilla, ours)
+        },
+    },
+    Group {
         name: "farms",
         mode: Mode::Offline,
         whitelisted: &[players::OPERATOR],
@@ -4241,6 +4459,17 @@ const GROUPS: &[Group] = &[
         },
     },
     Group {
+        name: upgraded_world::GROUP,
+        mode: Mode::Offline,
+        whitelisted: &[],
+        run: |pair| {
+            pair.noise = true;
+            upgraded_world::set_up(pair);
+            let (vanilla, ours) = pair.addresses();
+            upgraded_world::drive(vanilla, ours)
+        },
+    },
+    Group {
         name: far_structures::GROUP,
         mode: Mode::Offline,
         whitelisted: &[],
@@ -4259,8 +4488,7 @@ const GROUPS: &[Group] = &[
             pair.noise = true;
             pair.compares_saved = true;
             locate::set_up(pair);
-            let (vanilla, ours) = pair.addresses();
-            locate::compare(vanilla, ours)
+            locate::compare(pair)
         },
     },
     Group {
