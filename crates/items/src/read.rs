@@ -10,6 +10,7 @@ use crate::value::{Patch, Value};
 const ITEMS: &str = "minecraft:item";
 const COMPONENT_TYPES: &str = "minecraft:data_component_type";
 pub const UNBOUNDED: usize = i32::MAX as usize;
+const MAP_ENTRIES_MAX: usize = 4096;
 const WIRE_STRING_MAX: usize = 32767;
 
 pub fn read(schema: &Schema, reader: &mut Reader) -> Result<Value, DecodeError> {
@@ -61,7 +62,7 @@ pub fn read(schema: &Schema, reader: &mut Reader) -> Result<Value, DecodeError> 
             Value::List((0..count).map(|_| read(shape.element, reader)).collect::<Result<_, _>>()?)
         }
         Schema::Map { key, value } => {
-            let count = reader.length(UNBOUNDED)?;
+            let count = reader.length(MAP_ENTRIES_MAX)?;
             let mut entries: Vec<(Value, Value)> = Vec::new();
             for _ in 0..count {
                 let (entry_key, entry_value) = (read(key, reader)?, read(value, reader)?);
