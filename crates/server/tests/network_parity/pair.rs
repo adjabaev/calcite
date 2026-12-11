@@ -19,8 +19,8 @@ use super::services::{MockServices, MojangKey};
 use super::network_threads::record_probes;
 use super::tape::Tape;
 use super::{
-    MANIFEST_DIR, broken_stats, chunks, configuration_tasks, console, datapacks, demo, entity_files, explorer_maps, far_structures, intention, locate, light, maps, noise, players, regions, returning, saved,
-    crossing, portal_entities, portal_spawns, portals, registry_tags, reloading, send_frames, server_settings, services, speed, startup_properties, text_filter, travel,
+    MANIFEST_DIR, broken_stats, chunks, configuration_tasks, console, datapacks, demo, ender_eyes, entity_files, explorer_maps, far_structures, intention, locate, light, maps, noise, players, regions, returning, saved,
+    crossing, portal_entities, portal_spawns, portals, registry_tags, reloading, send_frames, server_settings, services, speed, startup_properties, text_filter, tick_kick, travel,
     status_request, upgraded_world, wild_mobs, world, worldgen_pack,
 };
 
@@ -148,14 +148,18 @@ pub fn free_port() -> u16 {
     port
 }
 
-const VIEW_DISTANCES: [(&str, u8); 20] = [
+const VIEW_DISTANCES: [(&str, u8); 24] = [
+    (wild_mobs::PROTECTOR_GROUP, wild_mobs::FAR_SPAWNING_DISTANCE),
+    (wild_mobs::TRADER_GROUP, wild_mobs::FAR_SPAWNING_DISTANCE),
     (wild_mobs::NOISE_SPAWNING_GROUP, wild_mobs::FAR_SPAWNING_DISTANCE),
+    (wild_mobs::SIEGE_GROUP, wild_mobs::FAR_SPAWNING_DISTANCE),
     (wild_mobs::NOISE_TICKS_GROUP, wild_mobs::FAR_SPAWNING_DISTANCE),
     (wild_mobs::NETHER_SPAWNING_GROUP, wild_mobs::FAR_SPAWNING_DISTANCE),
     (wild_mobs::END_SPAWNING_GROUP, wild_mobs::FAR_SPAWNING_DISTANCE),
     (far_structures::GROUP, far_structures::VIEW_DISTANCE),
     (explorer_maps::GROUP, explorer_maps::VIEW_DISTANCE),
     (locate::GROUP, explorer_maps::VIEW_DISTANCE),
+    (ender_eyes::GROUP, explorer_maps::VIEW_DISTANCE),
     (maps::NETHER_GROUP, portals::VIEW_DISTANCE),
     ("chunks", chunks::VIEW_DISTANCE),
     ("travel", travel::VIEW_DISTANCE),
@@ -186,7 +190,10 @@ pub fn settings(group: &str) -> String {
     format!("{}|{:?}|{managed}|{filtered}", view_distance(group), group_setting(group).map(|(_, properties, files)| (properties, files)))
 }
 type GroupSetting = (&'static str, &'static str, &'static [(&'static str, &'static str)]);
-const GROUP_SETTINGS: [GroupSetting; 8] = [
+const GROUP_SETTINGS: [GroupSetting; 12] = [
+    (wild_mobs::PROTECTOR_GROUP, wild_mobs::FAR_SPAWNING_PROPERTIES, &[]),
+    (wild_mobs::TRADER_GROUP, wild_mobs::FAR_SPAWNING_PROPERTIES, &[]),
+    (wild_mobs::SIEGE_GROUP, wild_mobs::FAR_SPAWNING_PROPERTIES, &[]),
     (wild_mobs::NOISE_SPAWNING_GROUP, wild_mobs::FAR_SPAWNING_PROPERTIES, &[]),
     (wild_mobs::NOISE_TICKS_GROUP, wild_mobs::FAR_SPAWNING_PROPERTIES, &[]),
     (wild_mobs::NETHER_SPAWNING_GROUP, wild_mobs::FAR_SPAWNING_PROPERTIES, &[]),
@@ -195,6 +202,7 @@ const GROUP_SETTINGS: [GroupSetting; 8] = [
     (configuration_tasks::GROUP, configuration_tasks::PROPERTIES, configuration_tasks::FILES),
     (broken_stats::GROUP, "", broken_stats::FILES),
     (startup_properties::GROUP, startup_properties::PROPERTIES, &[]),
+    (tick_kick::GROUP, tick_kick::PROPERTIES, &[]),
 ];
 
 const MANAGED_GROUPS: [&str; 1] = [server_settings::GROUP];
